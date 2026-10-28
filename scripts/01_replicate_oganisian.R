@@ -104,7 +104,9 @@ for (j in 1:grid_size) {
 }
 
 res
-saveRDS(res, "results/oganisian_grid.rds")   # save so you don't have to rerun the loop
+rownames(res) <- round(xi1v, 2)
+colnames(res) <- round(xi2v, 2)
+saveRDS(res, paste0("results/oganisian_grid_", grid_size, "x", grid_size, ".rds"))
 
 
 ## STEP 8: Plot ________________________________________________________________
