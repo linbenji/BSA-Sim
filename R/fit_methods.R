@@ -45,13 +45,15 @@ make_stan_data <- function(method, df, guess_A = 0, guess_Y = 0,
 # Fit one method to one dataset; returns a one-row data frame.
 fit_one <- function(method, models, df, guess_A = 0, guess_Y = 0, prior_sd = 1,
                     chains = 4, parallel_chains = 4,
-                    iter_warmup = 1000, iter_sampling = 1000, seed = 1) {
-  stan_data <- make_stan_data(method, df, guess_A, guess_Y, prior_sd)
+                    iter_warmup = 1000, iter_sampling = 1000, seed = 1,
+                    metric = "diag_e", adapt_delta = 0.8, K = 200) {
+  stan_data <- make_stan_data(method, df, guess_A, guess_Y, prior_sd, K = K)
   
   fit <- models[[method]]$sample(
     data = stan_data, seed = seed,
     chains = chains, parallel_chains = parallel_chains,
     iter_warmup = iter_warmup, iter_sampling = iter_sampling,
+    metric = metric, adapt_delta = adapt_delta,
     refresh = 0, show_messages = FALSE
   )
   
@@ -67,6 +69,7 @@ fit_one <- function(method, models, df, guess_A = 0, guess_Y = 0, prior_sd = 1,
     ess_bulk    = posterior::ess_bulk(psi_mat),
     divergences = sum(diag$num_divergent),
     min_ebfmi   = min(diag$ebfmi),
+    leapfrog    = mean(fit$sampler_diagnostics(format = "draws_df")$n_leapfrog__),  # gradient evaluations per draw
     seconds     = fit$time()$total
   )
 }
