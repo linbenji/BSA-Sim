@@ -6,14 +6,15 @@
 #_______________________________________________________________________________
 
 # Run every analysis in the grid on one dataset; save and return the results.
-run_dataset <- function(c, n, rep, design, sampler, models, out_dir) {
+run_dataset <- function(c, n, rep, design, sampler, models, out_dir,
+                        seed_offset = 0) {   # seed_offset > 0 only when rerunning a crashed dataset
   file <- file.path(out_dir, sprintf("c%s_n%d_rep%03d.rds", c, n, rep))
   if (file.exists(file)) return(invisible(readRDS(file)))   # already done
   
   df       <- get_dataset(design, c, n, rep)
   psi_true <- true_psi(design$p_L, design$beta, gamma_Y = -c)
   grid     <- analysis_grid(design)
-  seed     <- dataset_seed(design, c, n, rep) %% 1e8
+  seed     <- dataset_seed(design, c, n, rep) %% 1e8 + seed_offset
   
   rows <- vector("list", nrow(grid))
   for (i in seq_len(nrow(grid))) {
@@ -52,8 +53,9 @@ run_dataset <- function(c, n, rep, design, sampler, models, out_dir) {
 run_design <- function(design, sampler, models,
                        out_dir = file.path("results", "raw", design$version)) {
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-  saveRDS(list(design = design, sampler = sampler),       # record the settings
-          file.path(out_dir, "_settings.rds"))
+  saveRDS(list(design = design, sampler = sampler),       # record the settings,
+          file.path(out_dir, sprintf("_settings_n%s.rds",  # one file per session part
+                                     paste(design$n_levels, collapse = "-"))))
   
   scen  <- data_scenarios(design)
   total <- nrow(scen) * design$n_reps

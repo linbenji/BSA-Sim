@@ -6,3 +6,4 @@
 results/raw/
 stan/*
 !stan/*.stan
+logs/
