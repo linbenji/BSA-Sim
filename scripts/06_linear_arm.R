@@ -57,3 +57,4 @@ fit_cov_m3 <- glm(covered ~ factor(c) + factor(delta) + factor(n),
                   family = binomial, data = filter(res_lin, method == "lin_m3"))
 summary(fit_cov_m3)
 anova(fit_cov_m3, test = "Chisq")   # deviance explained by each factor
+

@@ -27,9 +27,10 @@ u_nodes <- function(K = 200) qnorm((1:K - 0.5) / K)
 # guess_A/_Y:  analyst's guess for gamma_A / gamma_Y (used by m3 and m4)
 # prior_sd:    analyst's uncertainty (used by m4)
 make_stan_data <- function(method, df, guess_A = 0, guess_Y = 0,
-                           prior_sd = 1, K = 200) {
+                           prior_sd = 1, K = 200, z = NULL) {
   base <- list(n = nrow(df), a = df$A, l = df$L, y = df$Y)
-  z <- u_nodes(K)
+  if (is.null(z)) z <- u_nodes(K)   # default: U ~ N(0, 1); pass z to override
+  K <- length(z)
   switch(method,
          m1 = base,
          m2 = c(base, list(u = df$U, K = K, z = z)),
@@ -46,8 +47,8 @@ make_stan_data <- function(method, df, guess_A = 0, guess_Y = 0,
 fit_one <- function(method, models, df, guess_A = 0, guess_Y = 0, prior_sd = 1,
                     chains = 4, parallel_chains = 4,
                     iter_warmup = 1000, iter_sampling = 1000, seed = 1,
-                    metric = "diag_e", adapt_delta = 0.8, K = 200) {
-  stan_data <- make_stan_data(method, df, guess_A, guess_Y, prior_sd, K = K)
+                    metric = "diag_e", adapt_delta = 0.8, K = 200, z = NULL) {
+  stan_data <- make_stan_data(method, df, guess_A, guess_Y, prior_sd, K = K, z = z)
   
   fit <- models[[method]]$sample(
     data = stan_data, seed = seed,
