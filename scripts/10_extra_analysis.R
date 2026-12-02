@@ -86,7 +86,7 @@ ggplot(summ_sw, aes(delta, coverage, colour = factor(n))) +
                     ymax = pmin(1, coverage + 1.96 * coverage_mcse)), width = 0.01) +
   geom_line() + geom_point() +
   scale_y_continuous(labels = scales::percent) +
-  labs(x = "Prior error δ (negative = guess too weak)", y = "Coverage of 95% interval",
+  labs(x = expression("Prior error " * delta * " (negative = guess too weak)"), y = "Coverage of 95% interval",
        colour = "n", title = "Fixed guess (M3), strong confounding (c = 2)") +
   theme_minimal()
 ggsave("results/figures/fig6_sweep.pdf", width = 8, height = 4.5)
@@ -177,3 +177,4 @@ summ_lin_mu |>
               select(method, c, n, delta, prior_sd, bias_bell = bias, coverage_bell = coverage),
             by = c("method", "c", "n", "delta", "prior_sd")) |>
   print(n = Inf, width = Inf)
+
